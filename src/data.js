@@ -9,19 +9,22 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 12,
         "observations": "2.5M rows",
+        "lineNumber": "1-2500000",
+        "dataQuality": "98.5%",
+        "lastUpdated": "2 hours ago",
         "fields": [
-          { "name": "transaction_id", "type": "VARCHAR", "isPrimary": true },
-          { "name": "amount", "type": "DECIMAL" },
-          { "name": "currency", "type": "VARCHAR" },
-          { "name": "timestamp", "type": "TIMESTAMP" },
-          { "name": "merchant_id", "type": "VARCHAR" },
-          { "name": "customer_id", "type": "VARCHAR" },
-          { "name": "payment_method", "type": "VARCHAR" },
-          { "name": "status", "type": "VARCHAR" },
-          { "name": "country_code", "type": "CHAR" },
-          { "name": "created_at", "type": "TIMESTAMP" },
-          { "name": "updated_at", "type": "TIMESTAMP" },
-          { "name": "metadata", "type": "JSON" }
+          { "name": "transaction_id", "type": "VARCHAR", "isPrimary": true, "lineage": [] },
+          { "name": "amount", "type": "DECIMAL", "lineage": [] },
+          { "name": "currency", "type": "VARCHAR", "lineage": [] },
+          { "name": "timestamp", "type": "TIMESTAMP", "lineage": [] },
+          { "name": "merchant_id", "type": "VARCHAR", "lineage": [] },
+          { "name": "customer_id", "type": "VARCHAR", "lineage": [] },
+          { "name": "payment_method", "type": "VARCHAR", "lineage": [] },
+          { "name": "status", "type": "VARCHAR", "lineage": [] },
+          { "name": "country_code", "type": "CHAR", "lineage": [] },
+          { "name": "created_at", "type": "TIMESTAMP", "lineage": [] },
+          { "name": "updated_at", "type": "TIMESTAMP", "lineage": [] },
+          { "name": "metadata", "type": "JSON", "lineage": [] }
         ]
       }
     },
@@ -102,17 +105,20 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 20,
         "observations": "2.3M rows",
+        "lineNumber": "1-2300000",
+        "dataQuality": "99.2%", 
+        "lastUpdated": "30 minutes ago",
         "fields": [
-          { "name": "enriched_transaction_id", "type": "VARCHAR", "isPrimary": true },
-          { "name": "transaction_id", "type": "VARCHAR" },
-          { "name": "customer_id", "type": "VARCHAR" },
-          { "name": "customer_name", "type": "VARCHAR" },
-          { "name": "customer_segment", "type": "VARCHAR" },
-          { "name": "amount", "type": "DECIMAL" },
-          { "name": "currency", "type": "VARCHAR" },
-          { "name": "merchant_id", "type": "VARCHAR" },
-          { "name": "timestamp", "type": "TIMESTAMP" },
-          { "name": "risk_indicators", "type": "JSON" }
+          { "name": "enriched_transaction_id", "type": "VARCHAR", "isPrimary": true, "lineage": [] },
+          { "name": "transaction_id", "type": "VARCHAR", "lineage": [{"nodeId": "dataset1", "columnName": "transaction_id"}] },
+          { "name": "customer_id", "type": "VARCHAR", "lineage": [{"nodeId": "dataset1", "columnName": "customer_id"}, {"nodeId": "dataset2", "columnName": "customer_id"}] },
+          { "name": "customer_name", "type": "VARCHAR", "lineage": [{"nodeId": "dataset2", "columnName": "first_name"}, {"nodeId": "dataset2", "columnName": "last_name"}] },
+          { "name": "customer_segment", "type": "VARCHAR", "lineage": [{"nodeId": "dataset2", "columnName": "customer_segment"}] },
+          { "name": "amount", "type": "DECIMAL", "lineage": [{"nodeId": "dataset1", "columnName": "amount"}] },
+          { "name": "currency", "type": "VARCHAR", "lineage": [{"nodeId": "dataset1", "columnName": "currency"}] },
+          { "name": "merchant_id", "type": "VARCHAR", "lineage": [{"nodeId": "dataset1", "columnName": "merchant_id"}] },
+          { "name": "timestamp", "type": "TIMESTAMP", "lineage": [{"nodeId": "dataset1", "columnName": "timestamp"}] },
+          { "name": "risk_indicators", "type": "JSON", "lineage": [] }
         ]
       }
     },

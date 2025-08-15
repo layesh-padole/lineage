@@ -37,41 +37,16 @@ const CustomNode = ({ data, selected, className }) => {
 
   return (
     <div className={nodeClasses}>
-      {/* Multiple connection points */}
+      {/* Hidden handles for edge rendering only - not interactive */}
       <Handle 
         type="target" 
         position={Position.Top} 
         id="top"
         style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          top: -4
-        }} 
-      />
-      <Handle 
-        type="target" 
-        position={Position.Left} 
-        id="left"
-        style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          left: -4
-        }} 
-      />
-      <Handle 
-        type="target" 
-        position={Position.Right} 
-        id="right"
-        style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          right: -4
+          opacity: 0,
+          pointerEvents: 'none',
+          width: 1,
+          height: 1
         }} 
       />
       <Handle 
@@ -79,37 +54,10 @@ const CustomNode = ({ data, selected, className }) => {
         position={Position.Bottom} 
         id="bottom"
         style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          bottom: -4
-        }} 
-      />
-      <Handle 
-        type="source" 
-        position={Position.Left} 
-        id="left-source"
-        style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          left: -4,
-          top: '70%'
-        }} 
-      />
-      <Handle 
-        type="source" 
-        position={Position.Right} 
-        id="right-source"
-        style={{ 
-          width: 8, 
-          height: 8, 
-          background: '#94a3b8',
-          border: '2px solid white',
-          right: -4,
-          top: '70%'
+          opacity: 0,
+          pointerEvents: 'none',
+          width: 1,
+          height: 1
         }} 
       />
       
@@ -172,6 +120,31 @@ const CustomNode = ({ data, selected, className }) => {
           {hasMoreFields && (
             <div className="more-fields-indicator">
               +{fields.length - 3} more columns
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Additional Parameters */}
+      {isExpanded && (
+        <div className="additional-parameters">
+          <div className="parameter-section-title">Parameters</div>
+          {tableMetadata.lineNumber && (
+            <div className="parameter-item">
+              <span className="parameter-label">Line Numbers:</span>
+              <span className="parameter-value">{tableMetadata.lineNumber}</span>
+            </div>
+          )}
+          {tableMetadata.dataQuality && (
+            <div className="parameter-item">
+              <span className="parameter-label">Data Quality:</span>
+              <span className="parameter-value">{tableMetadata.dataQuality}</span>
+            </div>
+          )}
+          {tableMetadata.lastUpdated && (
+            <div className="parameter-item">
+              <span className="parameter-label">Last Updated:</span>
+              <span className="parameter-value">{tableMetadata.lastUpdated}</span>
             </div>
           )}
         </div>

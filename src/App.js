@@ -30,6 +30,7 @@ function App() {
   const [hiddenNodes, setHiddenNodes] = useState(new Set());
   const [highlightedColumn, setHighlightedColumn] = useState(null);
   const [highlightedNodes, setHighlightedNodes] = useState(new Set());
+  const [connectedNodes, setConnectedNodes] = useState(new Set());
   
   const { zoomIn, zoomOut, fitView, setViewport } = useReactFlow();
 
@@ -72,16 +73,16 @@ function App() {
   const handleColumnClick = useCallback((field, nodeId) => {
     console.log('Column clicked:', field.name, 'in node:', nodeId);
     
-    // Find all nodes that have the same column name
+    // Find all nodes that have the same column name (bidirectional)
     const nodesWithColumn = sampleData.nodes.filter(node => 
       node.tableMetadata.fields.some(f => f.name === field.name)
     );
     
-    const nodeIds = nodesWithColumn.map(n => n.id);
-    console.log('Nodes with column', field.name, ':', nodeIds);
+    const nodeIds = new Set(nodesWithColumn.map(n => n.id));
+    console.log('Nodes with column', field.name, ':', Array.from(nodeIds));
     
     setHighlightedColumn(field.name);
-    setHighlightedNodes(new Set(nodeIds));
+    setHighlightedNodes(nodeIds);
     
     // Update nodes to show highlighted columns
     setNodes(currentNodes =>
@@ -89,20 +90,43 @@ function App() {
         ...node,
         data: {
           ...node.data,
-          highlightedColumns: nodeIds.includes(node.id) ? [field.name] : [],
+          highlightedColumns: nodeIds.has(node.id) ? [field.name] : [],
           onColumnClick: handleColumnClick,
         }
       }))
     );
   }, [setNodes]);
 
+  const onNodeClick = useCallback((event, node) => {
+    console.log('Node clicked:', node);
+    
+    // Find connected nodes
+    const connectedNodeIds = new Set();
+    sampleData.edges.forEach(edge => {
+      if (edge.source === node.id) {
+        connectedNodeIds.add(edge.target);
+      }
+      if (edge.target === node.id) {
+        connectedNodeIds.add(edge.source);
+      }
+    });
+    connectedNodeIds.add(node.id); // Include the clicked node itself
+    
+    setConnectedNodes(connectedNodeIds);
+    
+    // Open side panel
+    const nodeData = sampleData.nodes.find(n => n.id === node.id);
+    setSelectedNode(nodeData);
+    setSidePanelOpen(true);
+  }, []);
+
   const initializeGraph = useCallback(() => {
     const processedNodes = sampleData.nodes.map((node, index) => ({
       id: node.id,
       type: 'custom',
       position: { 
-        x: (index % 2) * 400 + 50, 
-        y: Math.floor(index / 2) * 300 + 50 
+        x: (index % 2) * 450 + 50, 
+        y: Math.floor(index / 2) * 400 + 50 
       },
       data: {
         ...node,
@@ -156,28 +180,39 @@ function App() {
   const filteredNodes = useMemo(() => {
     const filtered = nodes.filter(node => !hiddenNodes.has(node.id)).map(node => ({
       ...node,
-      className: searchTerm && node.data.label.toLowerCase().includes(searchTerm.toLowerCase())
-        ? 'ring-highlighted'
-        : '',
+      className: [
+        searchTerm && node.data.label.toLowerCase().includes(searchTerm.toLowerCase()) ? 'ring-highlighted' : '',
+        connectedNodes.has(node.id) ? 'connected-node' : ''
+      ].filter(Boolean).join(' '),
     }));
     console.log('Filtered nodes:', filtered);
     return filtered;
-  }, [nodes, hiddenNodes, searchTerm]);
+  }, [nodes, hiddenNodes, searchTerm, connectedNodes]);
 
   const filteredEdges = useMemo(() => {
     const filtered = edges.filter(edge => 
       !hiddenNodes.has(edge.source) && !hiddenNodes.has(edge.target)
-    );
+    ).map(edge => {
+      // Highlight edges that connect selected nodes
+      const isConnectedEdge = connectedNodes.has(edge.source) && connectedNodes.has(edge.target);
+      
+      return {
+        ...edge,
+        style: {
+          ...edge.style,
+          stroke: isConnectedEdge ? '#3b82f6' : '#94a3b8',
+          strokeWidth: isConnectedEdge ? 3 : 2,
+        },
+        markerEnd: {
+          ...edge.markerEnd,
+          color: isConnectedEdge ? '#3b82f6' : '#94a3b8',
+        }
+      };
+    });
     console.log('Filtered edges:', filtered);
     return filtered;
-  }, [edges, hiddenNodes]);
+  }, [edges, hiddenNodes, connectedNodes]);
 
-  const onNodeClick = useCallback((event, node) => {
-    console.log('Node clicked:', node);
-    const nodeData = sampleData.nodes.find(n => n.id === node.id);
-    setSelectedNode(nodeData);
-    setSidePanelOpen(true);
-  }, []);
 
   const onConnect = useCallback(
     (params) => setEdges((eds) => addEdge(params, eds)),
@@ -187,6 +222,7 @@ function App() {
   const clearColumnHighlight = useCallback(() => {
     setHighlightedColumn(null);
     setHighlightedNodes(new Set());
+    setConnectedNodes(new Set());
     setNodes(currentNodes =>
       currentNodes.map(node => ({
         ...node,
@@ -245,7 +281,11 @@ function App() {
         fitView
         attributionPosition="bottom-right"
         style={{ width: '100%', height: '100%' }}
-      />
+        nodesDraggable={true}
+        nodesConnectable={false}
+        elementsSelectable={true}
+      >
+      </ReactFlow>
 
       <Controls
         onZoomIn={() => zoomIn()}
