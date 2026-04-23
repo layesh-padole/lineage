@@ -12,6 +12,9 @@ export const sampleData = {
         "lineNumber": "1-2500000",
         "dataQuality": "98.5%",
         "lastUpdated": "2 hours ago",
+        "libraryName": "PAYMENT_LIB",
+        "macroName": "TXN_INGEST_M",
+        "status": "note",
         "fields": [
           { "name": "transaction_id", "type": "VARCHAR", "isPrimary": true, "lineage": [] },
           { "name": "amount", "type": "DECIMAL", "lineage": [] },
@@ -37,6 +40,12 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 8,
         "observations": "Processing pipeline",
+        "lineNumber": "—",
+        "dataQuality": "96.1%",
+        "lastUpdated": "1 hour ago",
+        "libraryName": "ETL_LIB",
+        "macroName": "CLEAN_MACRO",
+        "status": "warning",
         "fields": [
           { "name": "clean_status", "type": "VARCHAR" },
           { "name": "validation_errors", "type": "ARRAY" },
@@ -51,13 +60,19 @@ export const sampleData = {
     },
     {
       "id": "dataset2",
-      "type": "Dataset", 
+      "type": "Dataset",
       "label": "CUSTOMER_PROFILES",
       "description": "Customer profile and demographic data",
       "lastRunTime": "2024-01-15T09:45:00Z",
       "tableMetadata": {
         "totalFields": 15,
         "observations": "500K rows",
+        "lineNumber": "1-500000",
+        "dataQuality": "99.8%",
+        "lastUpdated": "5 hours ago",
+        "libraryName": "CUSTOMER_LIB",
+        "macroName": "CUST_PROC_M",
+        "status": "error",
         "fields": [
           { "name": "customer_id", "type": "VARCHAR", "isPrimary": true },
           { "name": "first_name", "type": "VARCHAR" },
@@ -86,6 +101,12 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 6,
         "observations": "Data pipeline",
+        "lineNumber": "—",
+        "dataQuality": "97.4%",
+        "lastUpdated": "45 min ago",
+        "libraryName": "MERGE_LIB",
+        "macroName": "JOIN_MACRO",
+        "status": "note",
         "fields": [
           { "name": "merge_key", "type": "VARCHAR" },
           { "name": "join_timestamp", "type": "TIMESTAMP" },
@@ -106,8 +127,11 @@ export const sampleData = {
         "totalFields": 20,
         "observations": "2.3M rows",
         "lineNumber": "1-2300000",
-        "dataQuality": "99.2%", 
-        "lastUpdated": "30 minutes ago",
+        "dataQuality": "99.2%",
+        "lastUpdated": "30 min ago",
+        "libraryName": "PAYMENT_LIB",
+        "macroName": "ENRICH_M",
+        "status": "warning",
         "fields": [
           { "name": "enriched_transaction_id", "type": "VARCHAR", "isPrimary": true, "lineage": [] },
           { "name": "transaction_id", "type": "VARCHAR", "lineage": [{"nodeId": "dataset1", "columnName": "transaction_id"}] },
@@ -131,6 +155,12 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 10,
         "observations": "Report engine",
+        "lineNumber": "—",
+        "dataQuality": "100%",
+        "lastUpdated": "15 min ago",
+        "libraryName": "REPORT_LIB",
+        "macroName": "RPT_MACRO",
+        "status": "note",
         "fields": [
           { "name": "report_id", "type": "VARCHAR" },
           { "name": "report_type", "type": "VARCHAR" },
@@ -154,6 +184,12 @@ export const sampleData = {
       "tableMetadata": {
         "totalFields": 8,
         "observations": "365 reports",
+        "lineNumber": "1-365",
+        "dataQuality": "100%",
+        "lastUpdated": "10 min ago",
+        "libraryName": "REPORT_LIB",
+        "macroName": "DAILY_M",
+        "status": "error",
         "fields": [
           { "name": "report_date", "type": "DATE", "isPrimary": true },
           { "name": "total_transactions", "type": "INTEGER" },
@@ -169,37 +205,37 @@ export const sampleData = {
   ],
   "edges": [
     {
-      "source": "dataset1", 
+      "source": "dataset1",
       "target": "job1",
       "label": "Data Validation",
       "description": "Clean and validate transaction data"
     },
     {
-      "source": "dataset2", 
+      "source": "dataset2",
       "target": "job2",
       "label": "Customer Lookup",
       "description": "Merge customer profile data"
     },
     {
-      "source": "job1", 
+      "source": "job1",
       "target": "job2",
       "label": "Join Process",
       "description": "Combine cleaned transactions with customer data"
     },
     {
-      "source": "job2", 
+      "source": "job2",
       "target": "dataset3",
-      "label": "Data Enrichment", 
+      "label": "Data Enrichment",
       "description": "Output enriched transaction dataset"
     },
     {
-      "source": "dataset3", 
+      "source": "dataset3",
       "target": "job3",
       "label": "Report Generation",
       "description": "Generate analytics and reports"
     },
     {
-      "source": "job3", 
+      "source": "job3",
       "target": "dataset4",
       "label": "Daily Output",
       "description": "Store daily report data"

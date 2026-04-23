@@ -1,160 +1,118 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Handle, Position } from 'reactflow';
+import { EXTRA_OPTIONS } from './AddMetadataModal';
 
-const CustomNode = ({ data, selected, className }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+const STATUS_CONFIG = {
+  error:   { color: '#e67e7e', label: 'Error' },
+  note:    { color: '#7eb9e6', label: 'Note' },
+  warning: { color: '#e6be7e', label: 'Warning' },
+};
+
+const CustomNode = ({ data, selected }) => {
   const isDataset = data.type === 'Dataset';
-  const searchHighlighted = className && className.includes('ring');
-  
+
   const nodeClasses = [
     'table-node',
     isDataset ? 'dataset' : 'job',
     selected ? 'selected' : '',
-    searchHighlighted ? 'highlighted' : ''
+    data.isSearchMatch ? 'highlighted' : '',
   ].filter(Boolean).join(' ');
 
-  const toggleExpansion = (e) => {
-    e.stopPropagation();
-    setIsExpanded(!isExpanded);
-  };
+  const tableMetadata = data.tableMetadata || {};
+  const statusKey = tableMetadata.status || 'note';
+  const statusConfig = STATUS_CONFIG[statusKey] || STATUS_CONFIG.note;
 
-  const handleColumnClick = (field, e) => {
-    e.stopPropagation();
-    // Trigger column highlighting for lineage tracing
-    if (data.onColumnClick) {
-      data.onColumnClick(field, data.id);
+  const extraFields = data.extraFields || [];
+
+  const getExtraValue = (key) => {
+    switch (key) {
+      case 'dataQuality':  return tableMetadata.dataQuality;
+      case 'lastUpdated':  return tableMetadata.lastUpdated;
+      case 'description':  return data.description;
+      case 'lastRunTime':
+        return data.lastRunTime
+          ? new Date(data.lastRunTime).toLocaleString()
+          : null;
+      default: return null;
     }
   };
 
-  const getFieldIcon = (field) => {
-    return '📋';
-  };
+  const hasMoreToAdd = EXTRA_OPTIONS.some((opt) => !extraFields.includes(opt.key));
 
-  const tableMetadata = data.tableMetadata || {};
-  const fields = tableMetadata.fields || [];
-  const displayFields = isExpanded ? fields : fields.slice(0, 5);
-  const hasMoreFields = fields.length > 5;
+  const handleAddClick = (e) => {
+    e.stopPropagation();
+    if (data.onOpenAddMetadata) data.onOpenAddMetadata(data.id);
+  };
 
   return (
     <div className={nodeClasses}>
-      {/* Hidden handles for edge rendering only - not interactive */}
-      <Handle 
-        type="target" 
-        position={Position.Top} 
-        id="top"
-        style={{ 
-          opacity: 0,
-          pointerEvents: 'none',
-          width: 1,
-          height: 1
-        }} 
-      />
-      <Handle 
-        type="source" 
-        position={Position.Bottom} 
-        id="bottom"
-        style={{ 
-          opacity: 0,
-          pointerEvents: 'none',
-          width: 1,
-          height: 1
-        }} 
-      />
-      
+      <Handle type="target" position={Position.Top} id="top"
+        style={{ opacity: 0, pointerEvents: 'none', width: 1, height: 1 }} />
+      <Handle type="source" position={Position.Bottom} id="bottom"
+        style={{ opacity: 0, pointerEvents: 'none', width: 1, height: 1 }} />
+
       {/* Header */}
-      <div className="table-header">
-        <div className="table-title-row">
-          <div className="table-status">
-            <span className="table-icon">📋</span>
-            <span className="table-name">{data.label}</span>
-          </div>
-          <button className="expand-toggle" onClick={toggleExpansion}>
-            {isExpanded ? '−' : '+'}
-          </button>
+      <div className={`table-header ${isDataset ? 'header-dataset' : 'header-job'}`}>
+        <div className="table-status">
+          <span className="table-icon">📋</span>
+          <span className="table-name">{data.label}</span>
         </div>
-        
         <div className="table-meta">
           <span className="table-type">{data.type}</span>
         </div>
       </div>
 
-      {/* Field Count */}
-      <div className="field-count">
-        {tableMetadata.totalFields || 0} columns{' '}
-        <span className="field-count-icon">{isExpanded ? '▲' : '▼'}</span>
+      {/* Status bar */}
+      <div className="status-bar" style={{ backgroundColor: statusConfig.color }}>
+        {statusConfig.label}
       </div>
 
-      {/* Fields List */}
-      {isExpanded && (
-        <div className="fields-list">
-          {fields.map((field, index) => (
-            <div 
-              key={index} 
-              className={`field-item ${field.isPrimary ? 'primary-key' : ''} ${
-                data.highlightedColumns?.includes(field.name) ? 'highlighted-column' : ''
-              }`}
-              onClick={(e) => handleColumnClick(field, e)}
-            >
-              <span className="field-icon">{getFieldIcon(field)}</span>
-              <span className="field-name">{field.name}</span>
-              <span className="field-type">{field.type}</span>
-            </div>
-          ))}
+      {/* Metadata rows */}
+      <div className="meta-rows">
+        <div className="meta-row">
+          <span className="meta-label">Library name</span>
+          <span className="meta-value">{tableMetadata.libraryName || '—'}</span>
         </div>
-      )}
+        <div className="meta-row">
+          <span className="meta-label">Macro name</span>
+          <span className="meta-value">{tableMetadata.macroName || '—'}</span>
+        </div>
+        <div className="meta-row">
+          <span className="meta-label">Rows</span>
+          <span className="meta-value">{tableMetadata.observations || '—'}</span>
+        </div>
+        <div className="meta-row">
+          <span className="meta-label">Columns</span>
+          <span className="meta-value">{tableMetadata.totalFields || '—'}</span>
+        </div>
+        <div className="meta-row">
+          <span className="meta-label">Line Number</span>
+          <span className="meta-value">{tableMetadata.lineNumber || '—'}</span>
+        </div>
+        <div className="meta-row">
+          <span className="meta-label">Status</span>
+          <span className="meta-value" style={{ color: statusConfig.color, fontWeight: 600 }}>
+            {statusConfig.label}
+          </span>
+        </div>
 
-      {!isExpanded && (
-        <div className="collapsed-fields">
-          {displayFields.slice(0, 3).map((field, index) => (
-            <div 
-              key={index} 
-              className={`field-item-collapsed ${
-                data.highlightedColumns?.includes(field.name) ? 'highlighted-column' : ''
-              }`}
-              onClick={(e) => handleColumnClick(field, e)}
-            >
-              <span className="field-icon">{getFieldIcon(field)}</span>
-              <span className="field-name">{field.name}</span>
+        {extraFields.map((key) => {
+          const opt = EXTRA_OPTIONS.find((o) => o.key === key);
+          const val = getExtraValue(key);
+          if (!opt || !val) return null;
+          return (
+            <div key={key} className="meta-row extra-row">
+              <span className="meta-label">{opt.label}</span>
+              <span className="meta-value">{val}</span>
             </div>
-          ))}
-          {hasMoreFields && (
-            <div className="more-fields-indicator">
-              +{fields.length - 3} more columns
-            </div>
-          )}
-        </div>
-      )}
+          );
+        })}
+      </div>
 
-      {/* Additional Parameters */}
-      {isExpanded && (
-        <div className="additional-parameters">
-          <div className="parameter-section-title">Parameters</div>
-          {tableMetadata.lineNumber && (
-            <div className="parameter-item">
-              <span className="parameter-label">Line Numbers:</span>
-              <span className="parameter-value">{tableMetadata.lineNumber}</span>
-            </div>
-          )}
-          {tableMetadata.dataQuality && (
-            <div className="parameter-item">
-              <span className="parameter-label">Data Quality:</span>
-              <span className="parameter-value">{tableMetadata.dataQuality}</span>
-            </div>
-          )}
-          {tableMetadata.lastUpdated && (
-            <div className="parameter-item">
-              <span className="parameter-label">Last Updated:</span>
-              <span className="parameter-value">{tableMetadata.lastUpdated}</span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Observations */}
-      {tableMetadata.observations && (
-        <div className="observations">
-          {tableMetadata.observations}
-        </div>
+      {hasMoreToAdd && (
+        <button className="add-metadata-btn" onClick={handleAddClick}>
+          + Add More Metadata
+        </button>
       )}
     </div>
   );
