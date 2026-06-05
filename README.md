@@ -1,70 +1,104 @@
-# Getting Started with Create React App
+# Data Lineage Visualization
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An interactive data lineage graph built with React and React Flow. Visualize data pipelines, node relationships, and metadata in a draggable, searchable flow diagram.
 
-## Available Scripts
+## Running locally
 
-In the project directory, you can run:
+```bash
+npm install
+npm start
+```
 
-### `npm start`
+Opens at [http://localhost:3000](http://localhost:3000).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Building for production
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run build
+```
 
-### `npm test`
+Outputs to the `build/` folder. Serve it with any static file server:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npx serve -s build
+```
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Embedding in another HTML page
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The widget exposes a global `LineageWidget` API so it can be mounted inside any `<div>` on an existing page.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 1. Build the project
 
-### `npm run eject`
+```bash
+npm run build
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Host the entire `build/` folder on a static server (or copy it to your project). Note the exact filenames inside `build/static/js/` and `build/static/css/` — they include content hashes that change on each build.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 2. Add to your HTML
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Include the stylesheet -->
+  <link rel="stylesheet" href="/lineage/static/css/main.<hash>.css">
+</head>
+<body>
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+  <!-- Container — must have an explicit height -->
+  <div id="lineage" style="width: 100%; height: 600px;"></div>
 
-## Learn More
+  <!-- Load the JS bundles (after the container div) -->
+  <script src="/lineage/static/js/453.<hash>.chunk.js"></script>
+  <script src="/lineage/static/js/main.<hash>.js"></script>
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+  <!-- Mount the widget -->
+  <script>
+    LineageWidget.mount('lineage');
+  </script>
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+</body>
+</html>
+```
 
-### Code Splitting
+Replace `/lineage/` with the URL path where you're serving the `build/` folder, and replace `<hash>` with the actual hash values from your build output.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### 3. API
 
-### Analyzing the Bundle Size
+| Method | Description |
+|--------|-------------|
+| `LineageWidget.mount(id)` | Mount the widget into the element with the given ID |
+| `LineageWidget.unmount(id)` | Unmount and clean up a previously mounted widget |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+You can pass either a string ID or a DOM element reference:
 
-### Making a Progressive Web App
+```js
+// By ID
+LineageWidget.mount('lineage');
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+// By element reference
+const el = document.querySelector('.lineage-container');
+LineageWidget.mount(el);
 
-### Advanced Configuration
+// Unmount later
+LineageWidget.unmount('lineage');
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Notes
 
-### Deployment
+- The container `<div>` must have an explicit height. React Flow requires a sized parent to render correctly.
+- Multiple instances can be embedded on the same page using different container IDs.
+- JS filenames contain content hashes — check `build/static/js/` for the correct names after each build.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## Available scripts
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Script | Description |
+|--------|-------------|
+| `npm start` | Start development server at localhost:3000 |
+| `npm run build` | Create optimized production build |
+| `npm test` | Run tests in interactive watch mode |

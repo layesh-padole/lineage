@@ -34,6 +34,7 @@ function App() {
   const [extraFieldsMap, setExtraFieldsMap] = useState({});
   const [modalInfo, setModalInfo] = useState({ open: false, nodeId: null, nodeName: '' });
   const [direction, setDirection] = useState('TB');
+  const [isLoading, setIsLoading] = useState(true);
 
   const { zoomIn, zoomOut, fitView } = useReactFlow();
 
@@ -114,47 +115,54 @@ function App() {
   }, [setNodes, fitView]);
 
   const initializeGraph = useCallback(() => {
-    const rawNodes = sampleData.nodes.map((node) => ({
-      id: node.id,
-      type: 'custom',
-      position: { x: 0, y: 0 },
-      data: {
-        ...node,
-        hasChildren: sampleData.edges.some((edge) => edge.source === node.id),
-        expanded: true,
-        onToggleExpanded: () => toggleNodeExpansion(node.id),
-      },
-    }));
+    setIsLoading(true);
+    const sourceSet = new Set(sampleData.edges.map((e) => e.source));
 
-    const processedNodes = computeLayout(rawNodes, sampleData.edges, 'TB');
+    setTimeout(() => {
+      const rawNodes = sampleData.nodes.map((node) => ({
+        id: node.id,
+        type: 'custom',
+        position: { x: 0, y: 0 },
+        data: {
+          ...node,
+          hasChildren: sourceSet.has(node.id),
+          expanded: true,
+          onToggleExpanded: () => toggleNodeExpansion(node.id),
+        },
+      }));
 
-    const processedEdges = sampleData.edges.map((edge, index) => ({
-      id: `edge-${index}`,
-      source: edge.source,
-      target: edge.target,
-      label: edge.label,
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#94a3b8', strokeWidth: 2 },
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        width: 20,
-        height: 20,
-        color: '#94a3b8',
-      },
-      labelStyle: { fill: '#374151', fontWeight: 500, fontSize: 12 },
-      labelBgStyle: {
-        fill: 'white',
-        fillOpacity: 1,
-        stroke: '#e5e7eb',
-        strokeWidth: 1,
-      },
-      labelBgPadding: [6, 10],
-      labelBgBorderRadius: 4,
-    }));
+      const processedNodes = computeLayout(rawNodes, sampleData.edges, 'TB');
 
-    setNodes(processedNodes);
-    setEdges(processedEdges);
+      const processedEdges = sampleData.edges.map((edge, index) => ({
+        id: `edge-${index}`,
+        source: edge.source,
+        target: edge.target,
+        label: edge.label,
+        type: 'smoothstep',
+        animated: true,
+        style: { stroke: '#94a3b8', strokeWidth: 2 },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 20,
+          height: 20,
+          color: '#94a3b8',
+        },
+        labelStyle: { fill: '#374151', fontWeight: 500, fontSize: 12 },
+        labelBgStyle: {
+          fill: 'white',
+          fillOpacity: 1,
+          stroke: '#e5e7eb',
+          strokeWidth: 1,
+        },
+        labelBgPadding: [6, 10],
+        labelBgBorderRadius: 4,
+      }));
+
+      setNodes(processedNodes);
+      setEdges(processedEdges);
+      setIsLoading(false);
+      setTimeout(() => fitView({ padding: 0.05, duration: 400 }), 50);
+    }, 0);
   }, [setNodes, setEdges, toggleNodeExpansion]);
 
   React.useEffect(() => {
@@ -166,19 +174,15 @@ function App() {
       .filter((node) => !hiddenNodes.has(node.id))
       .map((node) => ({
         ...node,
-        className: [
-          searchTerm && node.data.label.toLowerCase().includes(searchTerm.toLowerCase())
-            ? 'ring-highlighted'
-            : '',
-          connectedNodes.has(node.id) ? 'connected-node' : '',
-        ]
-          .filter(Boolean)
-          .join(' '),
+        className: connectedNodes.has(node.id) ? 'connected-node' : '',
         data: {
           ...node.data,
           extraFields: extraFieldsMap[node.id] || [],
           onOpenAddMetadata: openAddMetadata,
-          isSearchMatch: !!(searchTerm && node.data.label.toLowerCase().includes(searchTerm.toLowerCase())),
+          isSearchMatch: !!(
+            searchTerm &&
+            (node.data.label || '').toLowerCase().includes(searchTerm.toLowerCase())
+          ),
         },
       }));
   }, [nodes, hiddenNodes, searchTerm, connectedNodes, extraFieldsMap, openAddMetadata]);
@@ -232,7 +236,7 @@ function App() {
   }, [setNodes, clearHighlight, fitView, direction]);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f9fafb' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#f9fafb' }}>
       <div className="navbar">
         <h1 className="title">Data Lineage Visualization</h1>
         <SearchBar
@@ -246,6 +250,17 @@ function App() {
       </div>
 
       <div style={{ flex: 1, position: 'relative' }}>
+        {isLoading && (
+          <div style={{
+            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
+            justifyContent: 'center', background: '#f9fafb', zIndex: 100,
+            flexDirection: 'column', gap: 12,
+          }}>
+            <div style={{ fontSize: 14, color: '#6b7280', fontWeight: 500 }}>
+              Computing layout for {sampleData.nodes.length.toLocaleString()} nodes…
+            </div>
+          </div>
+        )}
         <ReactFlow
           nodes={filteredNodes}
           edges={filteredEdges}
@@ -263,6 +278,8 @@ function App() {
           nodesDraggable={true}
           nodesConnectable={false}
           elementsSelectable={true}
+          onlyRenderVisibleElements={true}
+          minZoom={0.005}
         />
 
         <Controls

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Handle, Position } from 'reactflow';
-import { EXTRA_OPTIONS } from './AddMetadataModal';
 
 const STATUS_CONFIG = {
   error:   { color: '#e67e7e', label: 'Error' },
@@ -9,40 +8,19 @@ const STATUS_CONFIG = {
 };
 
 const CustomNode = ({ data, selected }) => {
-  const isDataset = data.type === 'Dataset';
-
   const nodeClasses = [
     'table-node',
-    isDataset ? 'dataset' : 'job',
     selected ? 'selected' : '',
     data.isSearchMatch ? 'highlighted' : '',
   ].filter(Boolean).join(' ');
 
-  const tableMetadata = data.tableMetadata || {};
-  const statusKey = tableMetadata.status || 'note';
+  const meta = data.tableMetadata || {};
+  const statusKey = meta.status || data.status || 'note';
   const statusConfig = STATUS_CONFIG[statusKey] || STATUS_CONFIG.note;
 
-  const extraFields = data.extraFields || [];
-
-  const getExtraValue = (key) => {
-    switch (key) {
-      case 'dataQuality':  return tableMetadata.dataQuality;
-      case 'lastUpdated':  return tableMetadata.lastUpdated;
-      case 'description':  return data.description;
-      case 'lastRunTime':
-        return data.lastRunTime
-          ? new Date(data.lastRunTime).toLocaleString()
-          : null;
-      default: return null;
-    }
-  };
-
-  const hasMoreToAdd = EXTRA_OPTIONS.some((opt) => !extraFields.includes(opt.key));
-
-  const handleAddClick = (e) => {
-    e.stopPropagation();
-    if (data.onOpenAddMetadata) data.onOpenAddMetadata(data.id);
-  };
+  const inputTables = meta.inputTable
+    ? meta.inputTable.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
 
   return (
     <div className={nodeClasses}>
@@ -51,8 +29,7 @@ const CustomNode = ({ data, selected }) => {
       <Handle type="source" position={Position.Bottom} id="bottom"
         style={{ opacity: 0, pointerEvents: 'none', width: 1, height: 1 }} />
 
-      {/* Header */}
-      <div className={`table-header ${isDataset ? 'header-dataset' : 'header-job'}`}>
+      <div className="table-header">
         <div className="table-status">
           <span className="table-icon">📋</span>
           <span className="table-name">{data.label}</span>
@@ -62,32 +39,22 @@ const CustomNode = ({ data, selected }) => {
         </div>
       </div>
 
-      {/* Status bar */}
       <div className="status-bar" style={{ backgroundColor: statusConfig.color }}>
         {statusConfig.label}
       </div>
 
-      {/* Metadata rows */}
       <div className="meta-rows">
         <div className="meta-row">
-          <span className="meta-label">Library name</span>
-          <span className="meta-value">{tableMetadata.libraryName || '—'}</span>
+          <span className="meta-label">Library</span>
+          <span className="meta-value">{meta.libraryName || '—'}</span>
         </div>
         <div className="meta-row">
-          <span className="meta-label">Macro name</span>
-          <span className="meta-value">{tableMetadata.macroName || '—'}</span>
+          <span className="meta-label">Macro</span>
+          <span className="meta-value">{meta.macroName || '—'}</span>
         </div>
         <div className="meta-row">
-          <span className="meta-label">Rows</span>
-          <span className="meta-value">{tableMetadata.observations || '—'}</span>
-        </div>
-        <div className="meta-row">
-          <span className="meta-label">Columns</span>
-          <span className="meta-value">{tableMetadata.totalFields || '—'}</span>
-        </div>
-        <div className="meta-row">
-          <span className="meta-label">Line Number</span>
-          <span className="meta-value">{tableMetadata.lineNumber || '—'}</span>
+          <span className="meta-label">Procedure</span>
+          <span className="meta-value">{meta.procedure_type || data.procedure_type || '—'}</span>
         </div>
         <div className="meta-row">
           <span className="meta-label">Status</span>
@@ -95,25 +62,17 @@ const CustomNode = ({ data, selected }) => {
             {statusConfig.label}
           </span>
         </div>
-
-        {extraFields.map((key) => {
-          const opt = EXTRA_OPTIONS.find((o) => o.key === key);
-          const val = getExtraValue(key);
-          if (!opt || !val) return null;
-          return (
-            <div key={key} className="meta-row extra-row">
-              <span className="meta-label">{opt.label}</span>
-              <span className="meta-value">{val}</span>
-            </div>
-          );
-        })}
+        {inputTables.length > 0 && (
+          <div className="meta-row meta-row-stack">
+            <span className="meta-label">Input(s)</span>
+            <ul className="node-input-list">
+              {inputTables.map((t, i) => (
+                <li key={i}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
-
-      {hasMoreToAdd && (
-        <button className="add-metadata-btn" onClick={handleAddClick}>
-          + Add More Metadata
-        </button>
-      )}
     </div>
   );
 };

@@ -1,5 +1,11 @@
-body {
+html,
+body,
+#root {
+  height: 100%;
   margin: 0;
+}
+
+body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
@@ -117,7 +123,7 @@ code {
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   min-width: 260px;
-  max-width: 300px;
+  max-width: 320px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   position: relative;
@@ -744,4 +750,173 @@ code {
   text-align: center;
   width: 36px;
   font-size: 13px;
+}
+
+/* Node card — stacked input list row */
+.meta-row-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.node-input-list {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: disc;
+}
+
+.node-input-list li {
+  font-size: 11px;
+  font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
+  color: #111827;
+  font-weight: 500;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+/* Side panel — input tables list */
+.panel-input-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-input-list li {
+  font-size: 12px;
+  font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
+  color: #111827;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+/* Side panel — arrays (column_transformations, filters, etc.) */
+.panel-array-block {
+  margin-bottom: 10px;
+}
+
+.panel-array-block:last-child {
+  margin-bottom: 0;
+}
+
+.panel-array-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.panel-array-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+}
+
+.panel-array-list li {
+  font-size: 12px;
+  font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
+  color: #374151;
+  line-height: 1.7;
+  word-break: break-all;
+}
+
+/* Side panel — shared table wrapper */
+.panel-table-wrapper {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+/* Metrics table */
+.panel-kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.panel-kv-table th {
+  background: #f9fafb;
+  padding: 7px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.panel-kv-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #111827;
+  font-family: 'SF Mono', Monaco, Consolas, 'Courier New', monospace;
+}
+
+.panel-kv-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Diagnostics section title with badges */
+.diag-counts {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.diag-count-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.diag-count-badge.error   { background: #fee2e2; color: #991b1b; }
+.diag-count-badge.warning { background: #fef9c3; color: #854d0e; }
+.diag-count-badge.note    { background: #eff6ff; color: #1e40af; }
+
+/* Diagnostics table */
+.panel-diag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.panel-diag-table th {
+  background: #f9fafb;
+  padding: 7px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.panel-diag-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  vertical-align: top;
+}
+
+.panel-diag-table tr:last-child td {
+  border-bottom: none;
+}
+
+.diag-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.diag-message {
+  font-size: 11px;
+  line-height: 1.5;
+  word-break: break-word;
 }
