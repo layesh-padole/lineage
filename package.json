@@ -2,6 +2,7 @@
   "name": "layers",
   "version": "0.1.0",
   "private": true,
+  "homepage": "/lineage-widget",
   "dependencies": {
     "@dagrejs/dagre": "^3.0.0",
     "@headlessui/react": "^2.2.7",

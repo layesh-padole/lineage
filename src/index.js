@@ -7,18 +7,32 @@ import reportWebVitals from './reportWebVitals';
 
 const roots = new Map();
 
-function mount(container) {
+function mount(container, graphData) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
     console.error('[LineageWidget] Container not found:', container);
     return;
   }
   el.style.overflow = 'hidden';
+
+  const existing = roots.get(el);
+  if (existing) {
+    // Re-render with new data if already mounted
+    existing.render(
+      <React.StrictMode>
+        <ReactFlowProvider>
+          <App graphData={graphData} />
+        </ReactFlowProvider>
+      </React.StrictMode>
+    );
+    return;
+  }
+
   const root = ReactDOM.createRoot(el);
   root.render(
     <React.StrictMode>
       <ReactFlowProvider>
-        <App />
+        <App graphData={graphData} />
       </ReactFlowProvider>
     </React.StrictMode>
   );
@@ -36,9 +50,11 @@ function unmount(container) {
 
 window.LineageWidget = { mount, unmount };
 
-// Auto-mount when used as a standalone app
+// Standalone dev mode — falls back to local data.js
 const rootEl = document.getElementById('root');
 if (rootEl) {
-  mount(rootEl);
-  reportWebVitals();
+  import('./data').then(({ sampleData }) => {
+    mount(rootEl, sampleData);
+    reportWebVitals();
+  });
 }

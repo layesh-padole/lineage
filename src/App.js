@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import ReactFlow, {
   useNodesState,
   useEdgesState,
@@ -15,14 +15,12 @@ import SearchBar from './components/SearchBar';
 import Controls from './components/Controls';
 import AddMetadataModal from './components/AddMetadataModal';
 import { computeLayout } from './utils/layout';
-import { sampleData } from './data';
 
 const nodeTypes = {
   custom: CustomNode,
 };
 
-
-function App() {
+function App({ graphData }) {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState(null);
@@ -38,8 +36,12 @@ function App() {
 
   const { zoomIn, zoomOut, fitView } = useReactFlow();
 
+  // Ref so all callbacks always see the latest data without being in deps arrays
+  const dataRef = useRef(graphData);
+  useEffect(() => { dataRef.current = graphData; }, [graphData]);
+
   const openAddMetadata = useCallback((nodeId) => {
-    const nodeData = sampleData.nodes.find((n) => n.id === nodeId);
+    const nodeData = dataRef.current?.nodes.find((n) => n.id === nodeId);
     setModalInfo({ open: true, nodeId, nodeName: nodeData?.label || nodeId });
   }, []);
 
@@ -47,7 +49,7 @@ function App() {
     setExtraFieldsMap((prev) => {
       if (applyToAll) {
         const next = { ...prev };
-        sampleData.nodes.forEach((n) => {
+        dataRef.current?.nodes.forEach((n) => {
           next[n.id] = [...new Set([...(next[n.id] || []), ...keys])];
         });
         return next;
@@ -64,7 +66,7 @@ function App() {
   }, []);
 
   const toggleNodeExpansion = useCallback((nodeId) => {
-    const nodeEdges = sampleData.edges.filter((edge) => edge.source === nodeId);
+    const nodeEdges = dataRef.current?.edges.filter((edge) => edge.source === nodeId);
     const childNodeIds = nodeEdges.map((edge) => edge.target);
 
     setNodes((nds) =>
@@ -93,14 +95,14 @@ function App() {
 
   const onNodeClick = useCallback((event, node) => {
     const connectedNodeIds = new Set();
-    sampleData.edges.forEach((edge) => {
+    dataRef.current?.edges.forEach((edge) => {
       if (edge.source === node.id) connectedNodeIds.add(edge.target);
       if (edge.target === node.id) connectedNodeIds.add(edge.source);
     });
     connectedNodeIds.add(node.id);
     setConnectedNodes(connectedNodeIds);
 
-    const nodeData = sampleData.nodes.find((n) => n.id === node.id);
+    const nodeData = dataRef.current?.nodes.find((n) => n.id === node.id);
     setSelectedNode(nodeData);
     setSidePanelOpen(true);
   }, []);
@@ -108,18 +110,19 @@ function App() {
   const toggleDirection = useCallback(() => {
     setDirection((prev) => {
       const next = prev === 'TB' ? 'LR' : 'TB';
-      setNodes((nds) => computeLayout(nds, sampleData.edges, next));
+      setNodes((nds) => computeLayout(nds, dataRef.current?.edges, next));
       setTimeout(() => fitView({ duration: 400 }), 50);
       return next;
     });
   }, [setNodes, fitView]);
 
   const initializeGraph = useCallback(() => {
+    if (!dataRef.current?.nodes?.length) return;
     setIsLoading(true);
-    const sourceSet = new Set(sampleData.edges.map((e) => e.source));
+    const sourceSet = new Set(dataRef.current?.edges.map((e) => e.source));
 
     setTimeout(() => {
-      const rawNodes = sampleData.nodes.map((node) => ({
+      const rawNodes = dataRef.current?.nodes.map((node) => ({
         id: node.id,
         type: 'custom',
         position: { x: 0, y: 0 },
@@ -131,9 +134,9 @@ function App() {
         },
       }));
 
-      const processedNodes = computeLayout(rawNodes, sampleData.edges, 'TB');
+      const processedNodes = computeLayout(rawNodes, dataRef.current?.edges, 'TB');
 
-      const processedEdges = sampleData.edges.map((edge, index) => ({
+      const processedEdges = dataRef.current?.edges.map((edge, index) => ({
         id: `edge-${index}`,
         source: edge.source,
         target: edge.target,
@@ -165,9 +168,9 @@ function App() {
     }, 0);
   }, [setNodes, setEdges, toggleNodeExpansion]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     initializeGraph();
-  }, [initializeGraph]);
+  }, [initializeGraph, graphData]);
 
   const filteredNodes = useMemo(() => {
     return nodes
@@ -228,12 +231,20 @@ function App() {
     setNodes((nds) =>
       computeLayout(
         nds.map((node) => ({ ...node, data: { ...node.data, expanded: true } })),
-        sampleData.edges,
+        dataRef.current?.edges,
         direction
       )
     );
     setTimeout(() => fitView({ padding: 0.15, duration: 400 }), 50);
   }, [setNodes, clearHighlight, fitView, direction]);
+
+  if (!graphData) {
+    return (
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb' }}>
+        <span style={{ fontSize: 14, color: '#9ca3af' }}>No lineage data provided.</span>
+      </div>
+    );
+  }
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#f9fafb' }}>
@@ -257,7 +268,7 @@ function App() {
             flexDirection: 'column', gap: 12,
           }}>
             <div style={{ fontSize: 14, color: '#6b7280', fontWeight: 500 }}>
-              Computing layout for {sampleData.nodes.length.toLocaleString()} nodes…
+              Computing layout for {dataRef.current?.nodes.length.toLocaleString()} nodes…
             </div>
           </div>
         )}
